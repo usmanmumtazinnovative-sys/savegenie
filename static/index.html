@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#080807" />
+  <title>SaveGenie — Fast HD &amp; 4K Video Downloader &amp; Privacy Tools</title>
+  <link rel="icon" type="image/png" href="/static/logo-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Urbanist:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,700;1,800;1,900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <!-- Subtle Grid + Ambient Top Glow -->
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-ambient" aria-hidden="true"></div>
+
+  <!-- Top Announcement Strip -->
+  <div class="top-strip">
+    <span class="pulse-dot" id="health-dot"></span>
+    <span id="health-banner-text">RUNNING ON LOCALHOST · FREE FOREVER · NO ADS · NO SIGNUP</span>
+  </div>
+
+  <!-- Sticky Navigation Header -->
+  <header class="navbar" id="top">
+    <div class="container nav-inner">
+      <a href="#top" class="brand" aria-label="SaveGenie Home">
+        <img src="/static/logo.png" alt="SaveGenie" class="brand-logo-img" />
+        <span class="brand-tag" id="brand-mode-tag">LOCAL</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#hero-input-wrap">Downloader</a>
+        <a href="#platforms">Platforms</a>
+        <a href="#metadata-remover">Metadata Remover</a>
+        <a href="#how-it-works">How It Works</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" class="btn-outline-accent" id="nav-open-folder" title="Open local downloads folder">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+          <span>Downloads</span>
+        </button>
+
+        <button type="button" class="btn-icon-circle" id="nav-history-btn" aria-label="Download History" title="Download History">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <span class="history-count hidden" id="history-badge">0</span>
+        </button>
+
+        <button type="button" class="btn-accent nav-cta" id="nav-focus-download">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>Download</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero Section -->
+    <section class="hero container" id="hero-input-wrap">
+      <div class="hero-grid">
+        <!-- Left Hero Column -->
+        <div class="hero-left">
+          <div class="eyebrow-pill">
+            <span class="accent-dot"></span>
+            <span id="engine-badge">FREE FOREVER · LOCAL V1.0</span>
+          </div>
+
+          <h1 class="hero-title">
+            Save videos from
+            <span class="rotating-wrap">
+              <span class="accent-italic" id="rotating-platform">YouTube</span>
+            </span>
+          </h1>
+
+          <p class="hero-subtitle">
+            Save videos from YouTube, TikTok, Instagram, Facebook, Reddit, X, Vimeo, SoundCloud and 1,000+ sites — paste a link, pick HD, 4K, or MP3, and download directly on your machine with SaveGenie. No watermark, no signup, no ads.
+          </p>
+
+          <!-- Signature Pill URL Input -->
+          <form class="url-pill-form" id="hero-form" novalidate>
+            <div class="url-input-icon" aria-hidden="true">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+            </div>
+            <input
+              id="url-input"
+              type="url"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="Paste your video link here…"
+              aria-label="Video URL"
+            />
+            <button type="button" class="clear-btn hidden" id="clear-input-btn" aria-label="Clear link" title="Clear">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+            <button type="button" class="btn-accent hero-action-btn" id="hero-action-btn" data-mode="paste">
+              <span class="btn-icon" id="hero-btn-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
+              </span>
+              <span id="hero-btn-label">Paste</span>
+            </button>
+          </form>
+
+          <!-- Optional Session Cookies (Browser locally, or cookies.txt anywhere for authorized private videos) -->
+          <div class="cookies-bar">
+            <label for="cookies-browser" class="mono-tiny muted" id="cookies-label">SESSION COOKIES (FOR PRIVATE / LOGIN VIDEOS):</label>
+            <select id="cookies-browser" class="cookies-select" title="Use cookies from a logged-in browser on your PC">
+              <option value="">Auto (Public)</option>
+              <option value="chrome">Chrome</option>
+              <option value="edge">Microsoft Edge</option>
+              <option value="firefox">Firefox</option>
+              <option value="brave">Brave</option>
+            </select>
+            <input type="file" id="cookies-file-input" accept=".txt" hidden />
+            <button type="button" class="cookies-upload-btn" id="cookies-upload-btn" title="Upload your own Netscape cookies.txt file for authorized private Facebook/Instagram videos">
+              + cookies.txt
+            </button>
+            <span class="cookies-attached hidden" id="cookies-attached">
+              <span id="cookies-filename">cookies.txt</span>
+              <button type="button" id="cookies-clear-btn" aria-label="Remove cookies file">×</button>
+            </span>
+          </div>
+
+          <!-- Inline Status / Error Feedback -->
+          <div class="hero-alert hidden" id="hero-alert" role="alert"></div>
+
+          <div class="works-with">
+            <span class="works-label">WORKS WITH :</span>
+            <span>YOUTUBE · TIKTOK · INSTAGRAM · FACEBOOK · REDDIT · X · VIMEO · PINTEREST · SOUNDCLOUD · 1000+ SITES</span>
+          </div>
+        </div>
+
+        <!-- Right Hero Column: 3D Dark Phone Mockup Card -->
+        <div class="hero-right" aria-hidden="true">
+          <div class="phone-glow"></div>
+          <div class="phone-stage">
+            <div class="phone-frame">
+              <div class="phone-notch"></div>
+              <div class="phone-screen">
+                <div class="phone-top-meta">
+                  <span class="mono-tiny"><span class="accent-dot"></span> LOCAL ENGINE</span>
+                  <span class="mono-tiny muted">4K · MP4 · MP3</span>
+                </div>
+
+                <div class="phone-mascot-card">
+                  <div class="mascot-ring">
+                    <img src="/static/logo-icon.png" alt="SaveGenie Emblem" class="phone-emblem-img" />
+                  </div>
+                  <div class="waveform">
+                    <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+                  </div>
+                </div>
+
+                <div class="phone-preview-row">
+                  <div class="mini-format-chip active">
+                    <strong>1080p HD</strong>
+                    <span>MP4 · Direct</span>
+                  </div>
+                  <div class="mini-format-chip">
+                    <strong>4K Ultra</strong>
+                    <span>FFmpeg Merge</span>
+                  </div>
+                  <div class="mini-format-chip">
+                    <strong>MP3 320k</strong>
+                    <span>Studio Audio</span>
+                  </div>
+                </div>
+
+                <div class="phone-bottom-bar">
+                  <div class="phone-pill-status">
+                    <span class="check-circle">✓</span>
+                    <span>Zero watermarks · Local PC</span>
+                  </div>
+                  <div class="phone-dl-icon">↓</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dynamic Inspect & Download Results Panel -->
+      <div class="result-panel hidden" id="result-panel">
+        <!-- Loading State -->
+        <div class="glass-card loading-card hidden" id="inspect-loading">
+          <div class="spinner-accent"></div>
+          <div>
+            <h3>Analyzing video link…</h3>
+            <p class="muted">Fetching available HD, 4K, and audio streams via local yt-dlp engine.</p>
+          </div>
+        </div>
+
+        <!-- Ready Media Card -->
+        <div class="glass-card media-card hidden" id="media-card">
+          <div class="media-layout">
+            <!-- Thumbnail & Info -->
+            <div class="media-preview-col">
+              <div class="thumb-wrap">
+                <img id="media-thumb" src="" alt="Video thumbnail" />
+                <span class="thumb-platform" id="media-platform">YOUTUBE</span>
+                <span class="thumb-duration hidden" id="media-duration">0:00</span>
+              </div>
+              <h2 class="media-title" id="media-title">Video Title</h2>
+              <div class="media-meta" id="media-meta"></div>
+            </div>
+
+            <!-- Quality Selector -->
+            <div class="media-options-col">
+              <div class="format-tabs" role="tablist">
+                <button type="button" class="format-tab active" data-tab="video" role="tab" aria-selected="true">
+                  Video (MP4)
+                </button>
+                <button type="button" class="format-tab" data-tab="audio" role="tab" aria-selected="false">
+                  Audio (MP3 / M4A)
+                </button>
+                <button type="button" class="format-tab" data-tab="extra" role="tab" aria-selected="false">
+                  GIF Clip
+                </button>
+              </div>
+
+              <div class="options-list" id="options-list"></div>
+
+              <!-- Live Download Progress Box -->
+              <div class="download-progress-box hidden" id="download-progress-box">
+                <div class="progress-header">
+                  <span class="progress-status" id="progress-status">Downloading…</span>
+                  <span class="mono-tiny accent-text" id="progress-stats">0%</span>
+                </div>
+                <div class="progress-track">
+                  <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+                </div>
+                <div class="progress-actions hidden" id="progress-actions">
+                  <a class="btn-accent" id="save-file-link" href="#" download>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    <span>Save File</span>
+                  </a>
+                  <button type="button" class="btn-outline-accent" id="result-open-folder">Open Downloads Folder</button>
+                  <span class="mono-tiny muted" id="saved-filename-label"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI Strip -->
+      <div class="kpi-strip">
+        <div class="kpi-item">
+          <div class="kpi-value">1,000+</div>
+          <div class="kpi-label">Sites supported</div>
+        </div>
+        <div class="kpi-item">
+          <div class="kpi-value">HD &amp; 4K</div>
+          <div class="kpi-label">FFmpeg merging</div>
+        </div>
+        <div class="kpi-item">
+          <div class="kpi-value">100% Local</div>
+          <div class="kpi-label">Runs on your PC</div>
+        </div>
+        <div class="kpi-item">
+          <div class="kpi-value">No watermark</div>
+          <div class="kpi-label">Clean direct files</div>
+        </div>
+        <div class="kpi-item">
+          <div class="kpi-value">Zero ads</div>
+          <div class="kpi-label">No popups ever</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="section-divider" aria-hidden="true"><span></span></div>
+
+    <!-- 01 · NETWORKS -->
+    <section class="section container" id="platforms">
+      <div class="section-head centered">
+        <div class="section-eyebrow"><span class="accent-dot"></span> 01 · NETWORKS</div>
+        <h2 class="section-title">Supported <span class="accent-italic">platforms</span></h2>
+        <p class="section-desc">Click any platform below to jump straight to the input bar — powered locally by yt-dlp for wide compatibility.</p>
+      </div>
+
+      <div class="platform-grid" id="platform-grid">
+        <button type="button" class="platform-chip" data-platform="YouTube" data-placeholder="Paste a YouTube or Shorts URL (e.g. https://www.youtube.com/watch?v=…)">YouTube</button>
+        <button type="button" class="platform-chip" data-platform="TikTok" data-placeholder="Paste a TikTok video URL (e.g. https://www.tiktok.com/@user/video/…)">TikTok</button>
+        <button type="button" class="platform-chip" data-platform="Instagram" data-placeholder="Paste an Instagram Reel or Post URL…">Instagram</button>
+        <button type="button" class="platform-chip" data-platform="Facebook" data-placeholder="Paste a Facebook video or Reel URL…">Facebook</button>
+        <button type="button" class="platform-chip" data-platform="Threads" data-placeholder="Paste a Threads video link…">Threads</button>
+        <button type="button" class="platform-chip" data-platform="Reddit" data-placeholder="Paste a Reddit video post URL…">Reddit</button>
+        <button type="button" class="platform-chip" data-platform="X / Twitter" data-placeholder="Paste an X / Twitter post link with video or GIF…">X / Twitter</button>
+        <button type="button" class="platform-chip" data-platform="Vimeo" data-placeholder="Paste a Vimeo video link…">Vimeo</button>
+        <button type="button" class="platform-chip" data-platform="Pinterest" data-placeholder="Paste a Pinterest pin URL…">Pinterest</button>
+        <button type="button" class="platform-chip" data-platform="Twitch" data-placeholder="Paste a Twitch clip or VOD URL…">Twitch</button>
+        <button type="button" class="platform-chip" data-platform="SoundCloud" data-placeholder="Paste a SoundCloud track URL for MP3/M4A…">SoundCloud</button>
+        <button type="button" class="platform-chip" data-platform="Dailymotion" data-placeholder="Paste a Dailymotion video URL…">Dailymotion</button>
+        <button type="button" class="platform-chip" data-platform="Tumblr" data-placeholder="Paste a Tumblr video post URL…">Tumblr</button>
+        <button type="button" class="platform-chip" data-platform="Bilibili" data-placeholder="Paste a Bilibili video URL…">Bilibili</button>
+        <button type="button" class="platform-chip accent-chip" data-platform="Any site" data-placeholder="Paste any supported video URL from 1,000+ sites…">+ 1,000 more</button>
+      </div>
+    </section>
+
+    <div class="section-divider" aria-hidden="true"><span></span></div>
+
+    <!-- 02 · PROCESS -->
+    <section class="section container" id="how-it-works">
+      <div class="section-head centered">
+        <div class="section-eyebrow"><span class="accent-dot"></span> 02 · PROCESS</div>
+        <h2 class="section-title">How it <span class="accent-italic">works</span></h2>
+      </div>
+
+      <div class="steps-grid">
+        <article class="glass-card step-card">
+          <div class="step-top">
+            <div class="step-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+            </div>
+            <span class="step-num">01</span>
+          </div>
+          <h3>Paste link</h3>
+          <p>Copy any video link and click the glowing <strong>Paste</strong> button (or drop it directly into the bar).</p>
+        </article>
+
+        <article class="glass-card step-card">
+          <div class="step-top">
+            <div class="step-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+            </div>
+            <span class="step-num">02</span>
+          </div>
+          <h3>Choose quality</h3>
+          <p>Pick 4K, 1080p Full HD, 720p MP4, studio MP3 audio, or an animated GIF clip in one click.</p>
+        </article>
+
+        <article class="glass-card step-card">
+          <div class="step-top">
+            <div class="step-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            </div>
+            <span class="step-num">03</span>
+          </div>
+          <h3>Download instantly</h3>
+          <p>FFmpeg merges high-res audio &amp; video locally on your PC, saves it to your folder, and delivers a clean file.</p>
+        </article>
+      </div>
+    </section>
+
+    <div class="section-divider" aria-hidden="true"><span></span></div>
+
+    <!-- 03 · PRIVACY TOOL (Working Local Metadata Remover) -->
+    <section class="section container" id="metadata-remover">
+      <div class="gradient-feature-card">
+        <div class="meta-tool-grid">
+          <div class="meta-tool-left">
+            <div class="eyebrow-pill">
+              <span class="accent-dot"></span>
+              <span>LOCAL PRIVACY TOOL · 100% ON YOUR MACHINE</span>
+            </div>
+            <h2 class="section-title left-align">
+              Strip every trace of hidden <span class="accent-italic">metadata</span> from your files.
+            </h2>
+            <p class="section-desc left-align">
+              Remove hidden EXIF camera info, GPS coordinates, timestamps, software tags, and PDF author properties right on localhost — nothing is ever sent to a remote server.
+            </p>
+
+            <div class="mini-pills">
+              <span>Nothing uploaded online</span>
+              <span>Instant strip</span>
+              <span>JPG · PNG · WebP · PDF</span>
+              <span>Before / After proof</span>
+            </div>
+
+            <!-- Interactive File Dropzone -->
+            <div class="dropzone" id="meta-dropzone">
+              <input type="file" id="meta-file-input" accept=".jpg,.jpeg,.png,.webp,.tif,.tiff,.bmp,.pdf" hidden />
+              <div class="dropzone-content">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffd200" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                <div>
+                  <strong>Drop an image or PDF here</strong>
+                  <span class="muted">or click to browse (max 50 MB)</span>
+                </div>
+              </div>
+              <button type="button" class="btn-accent" id="meta-choose-btn">Clean a File</button>
+            </div>
+            <div class="meta-error hidden" id="meta-error"></div>
+          </div>
+
+          <!-- Live Before / After Diff Preview Card -->
+          <div class="meta-preview-card">
+            <div class="meta-preview-header">
+              <div>
+                <div class="mono-tiny accent-text" id="meta-preview-badge">LIVE PREVIEW · SAMPLE</div>
+                <div class="meta-filename" id="meta-preview-name">vacation.jpg</div>
+                <div class="mono-tiny muted" id="meta-preview-sizes">153 KB → 138 KB after (−15 KB)</div>
+              </div>
+              <span class="cleaned-pill" id="meta-status-pill">✓ CLEANED</span>
+            </div>
+
+            <div class="diff-table" id="meta-diff-table">
+              <div class="diff-row">
+                <span class="diff-key">Camera Model</span>
+                <span class="diff-before">iPhone 15 Pro</span>
+                <span class="diff-after">Removed</span>
+              </div>
+              <div class="diff-row">
+                <span class="diff-key">GPS Coordinates</span>
+                <span class="diff-before">37.7749° N, 122.4194° W</span>
+                <span class="diff-after">Removed</span>
+              </div>
+              <div class="diff-row">
+                <span class="diff-key">DateTimeOriginal</span>
+                <span class="diff-before">2026:08:14 18:22:09</span>
+                <span class="diff-after">Removed</span>
+              </div>
+              <div class="diff-row">
+                <span class="diff-key">Software</span>
+                <span class="diff-before">iOS 19.2</span>
+                <span class="diff-after">Removed</span>
+              </div>
+            </div>
+
+            <div class="meta-download-wrap hidden" id="meta-download-wrap">
+              <a href="#" class="btn-accent full-width" id="meta-download-link" download>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <span>Download Cleaned File</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="section-divider" aria-hidden="true"><span></span></div>
+
+    <!-- 04 · CAPABILITIES BENTO -->
+    <section class="section container" id="capabilities">
+      <div class="section-head centered">
+        <div class="section-eyebrow"><span class="accent-dot"></span> 03 · CAPABILITIES</div>
+        <h2 class="section-title">Why <span class="accent-italic">SaveGenie Local?</span></h2>
+      </div>
+
+      <div class="bento-grid">
+        <article class="bento-hero-accent">
+          <div class="bento-tag-dark">LOCAL ENGINE</div>
+          <h3>Fast local provider engine</h3>
+          <p>Runs directly on your machine with <strong>yt-dlp</strong> and <strong>FFmpeg</strong> — zero queue limits, zero third-party rate caps, full bandwidth speed straight to disk.</p>
+          <div class="bento-hero-foot">
+            <span>MP4 · MP3 · M4A · GIF</span>
+            <span>↗</span>
+          </div>
+        </article>
+
+        <article class="glass-card bento-card">
+          <h4>No watermark</h4>
+          <p>Automatically prefers clean, watermark-free video streams wherever platforms expose them.</p>
+        </article>
+
+        <article class="glass-card bento-card">
+          <h4>HD &amp; 4K merging</h4>
+          <p>Automatically merges high-bitrate 1080p, 1440p, and 2160p video with crystal-clear audio using FFmpeg.</p>
+        </article>
+
+        <article class="glass-card bento-card">
+          <h4>100% Private</h4>
+          <p>No remote servers, no tracking pixels, no analytics, no popups. Everything stays on <code>127.0.0.1</code>.</p>
+        </article>
+
+        <article class="glass-card bento-card">
+          <h4>One-click launch</h4>
+          <p>Double-click <code>start.bat</code> anytime — launches in seconds and opens straight in your browser.</p>
+        </article>
+      </div>
+    </section>
+
+    <div class="section-divider" aria-hidden="true"><span></span></div>
+
+    <!-- 05 · FAQ -->
+    <section class="section container" id="faq">
+      <div class="section-head centered">
+        <div class="section-eyebrow"><span class="accent-dot"></span> 04 · QUESTIONS</div>
+        <h2 class="section-title">Frequently asked <span class="accent-italic">questions</span></h2>
+      </div>
+
+      <div class="faq-list" id="faq-list">
+        <div class="faq-item">
+          <button type="button" class="faq-q" aria-expanded="false">
+            <span>Where are my downloaded videos saved?</span>
+            <span class="faq-icon">+</span>
+          </button>
+          <div class="faq-a">
+            <p>Every download is saved inside the project's <code>downloads/</code> folder on your computer AND you can click <strong>Save File</strong> to save a copy through your browser. Click the <strong>Downloads</strong> button in the top bar anytime to open the folder in Windows Explorer.</p>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button type="button" class="faq-q" aria-expanded="false">
+            <span>How do I run SaveGenie Local later?</span>
+            <span class="faq-icon">+</span>
+          </button>
+          <div class="faq-a">
+            <p>Just double-click <code>start.bat</code> inside your <code>savegenie-local</code> folder. It automatically starts the local FastAPI server and opens <code>http://127.0.0.1:8000</code> in your browser.</p>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button type="button" class="faq-q" aria-expanded="false">
+            <span>Does it support 1080p, 4K, and MP3 conversion?</span>
+            <span class="faq-icon">+</span>
+          </button>
+          <div class="faq-a">
+            <p>Yes! Because FFmpeg is detected on your system, SaveGenie Local automatically merges separate 1080p/2K/4K DASH video and audio streams into clean MP4 files and extracts 320 kbps / 192 kbps MP3 audio or animated GIFs.</p>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button type="button" class="faq-q" aria-expanded="false">
+            <span>What if a site changes its format later?</span>
+            <span class="faq-icon">+</span>
+          </button>
+          <div class="faq-a">
+            <p>Double-click <code>update-engine.bat</code> inside the project folder (or run <code>uv sync --upgrade-package yt-dlp</code>) to pull the newest extractor updates in seconds.</p>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button type="button" class="faq-q" aria-expanded="false">
+            <span>Is anything uploaded to the cloud?</span>
+            <span class="faq-icon">+</span>
+          </button>
+          <div class="faq-a">
+            <p>Never. Both the video downloader and the Metadata Remover run strictly on your local computer (<code>127.0.0.1</code>) with zero external analytics, ads, or third-party relays.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="section-divider" aria-hidden="true"><span></span></div>
+
+    <!-- FINAL STOP CTA Banner -->
+    <section class="section container">
+      <div class="gradient-feature-card final-stop-card">
+        <div class="section-eyebrow"><span class="accent-dot"></span> FINAL STOP</div>
+        <h2 class="final-title">
+          The easiest way to<br />download <span class="accent-italic">videos.</span>
+        </h2>
+        <p class="section-desc left-align">No watermark. No ads. Just pure local downloads with SaveGenie.</p>
+
+        <div class="final-genie-badge" aria-hidden="true">
+          <img src="/static/logo-icon.png" alt="SaveGenie" class="final-emblem-img" />
+        </div>
+
+        <form class="url-pill-form final-pill" id="final-cta-form" novalidate>
+          <div class="url-input-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+          </div>
+          <input id="final-url-input" type="url" placeholder="Paste your video link here…" aria-label="Video URL" />
+          <button type="submit" class="btn-accent hero-action-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>Download Now</span>
+          </button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer container">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <div class="brand">
+          <img src="/static/logo.png" alt="SaveGenie" class="footer-logo-img" />
+          <span class="brand-tag">LOCAL</span>
+        </div>
+        <p class="muted">Self-hosted localhost video downloader &amp; privacy metadata cleaner. Built for speed, simplicity, and zero clutter.</p>
+      </div>
+
+      <div class="footer-links">
+        <a href="#hero-input-wrap">Downloader</a>
+        <a href="#platforms">Platforms</a>
+        <a href="#metadata-remover">Metadata Remover</a>
+        <a href="#faq">FAQ</a>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span class="mono-tiny muted">SAVEGENIE LOCAL · 127.0.0.1 · FOR PERSONAL USE</span>
+      <span class="mono-tiny"><span class="accent-dot"></span> v1.0 · LIVE</span>
+    </div>
+  </footer>
+
+  <!-- Slide-over History Drawer -->
+  <div class="drawer-backdrop hidden" id="history-backdrop"></div>
+  <aside class="history-drawer" id="history-drawer" aria-hidden="true" aria-label="Download History">
+    <div class="drawer-head">
+      <div>
+        <div class="mono-tiny accent-text">LOCAL ARCHIVE</div>
+        <h3>Download History</h3>
+      </div>
+      <button type="button" class="btn-icon-circle" id="close-history-btn" aria-label="Close history">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <div class="drawer-actions">
+      <button type="button" class="btn-outline-accent" id="drawer-open-folder">Open Downloads Folder</button>
+      <button type="button" class="btn-ghost-danger" id="clear-history-btn">Clear History</button>
+    </div>
+
+    <div class="history-list" id="history-list">
+      <div class="history-empty">No downloads yet. Paste a video link to get started!</div>
+    </div>
+  </aside>
+
+  <!-- Floating Scroll to Top -->
+  <button type="button" class="scroll-top-btn hidden" id="scroll-top-btn" aria-label="Scroll to top" title="Back to top">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>
+  </button>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
